@@ -12,7 +12,7 @@
   "scripts": {
     "start": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "tsx ../shared/index.test.ts",
+    "test": "tsx --test test/index.test.ts",
     "tsc": "tsc --watch",
     "build": "wrangler publish --outdir dist --dry-run",
     "biome": "biome check --config-path=../../js/ src/index.ts --apply",

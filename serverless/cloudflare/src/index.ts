@@ -30,18 +30,20 @@ export default {
             const end = byteRange[2] ? parseInt(byteRange[2], 10) : undefined;
 
             const partialFile = await env.BUCKET.get(pathname.replace('/v1/', ''), {
-              range: { offset: start, length: end ? end - start + 1 : undefined }
+              range: { offset: start, length: end !== undefined ? end - start + 1 : undefined }
             });
 
             if (!partialFile) {
               return new Response("Range Not Satisfiable", { status: 416 });
             }
 
+            // R2's size is the full archive size; range describes the returned body.
+            const { offset, length } = partialFile.range;
             headers.set(
               "Content-Range",
-              `bytes ${start}-${start + partialFile.size - 1}/${pmtilesFile.size}`
+              `bytes ${offset}-${offset + length - 1}/${partialFile.size}`
             );
-            headers.set("Content-Length", `${partialFile.size}`);
+            headers.set("Content-Length", `${length}`);
             return new Response(partialFile.body, {
               status: 206,  // Partial content response
               headers,
